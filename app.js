@@ -4,8 +4,8 @@
   const THEME_KEY = "butce_takip_theme_v1";
 
   const THEME_META_COLORS = {
-    light: "#F1F5F9",
-    dark: "#090F1A",
+    light: "#F6F4FA",
+    dark: "#0E0A18",
   };
 
   const CATEGORIES = {
