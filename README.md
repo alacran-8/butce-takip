@@ -2,7 +2,15 @@
 
 **Canlı Demo:** https://alacran-8.github.io/butce-takip/
 
+[![Test](https://github.com/alacran-8/butce-takip/actions/workflows/test.yml/badge.svg)](https://github.com/alacran-8/butce-takip/actions/workflows/test.yml)
+
 Aylık gelir ve giderlerini kategorilere göre kaydetmeni, harcama limitini takip etmeni ve verilerini Excel uyumlu CSV olarak dışa aktarmanı sağlayan, harici kütüphane gerektirmeyen bir web uygulaması.
+
+## Ekran Görüntüleri
+
+| Açık tema | Koyu tema | Mobil |
+| --- | --- | --- |
+| ![Açık tema](docs/acik-masaustu.png) | ![Koyu tema](docs/koyu-masaustu.png) | <img src="docs/mobil.png" alt="Mobil görünüm" width="220"> |
 
 ## Özellikler
 
@@ -14,7 +22,8 @@ Aylık gelir ve giderlerini kategorilere göre kaydetmeni, harcama limitini taki
 - **Arama ve URL Filtreleri:** Ay, işlem türü, kategori ve metin arama filtrelerini tarayıcı adres çubuğu ile senkronize tutma.
 - **Kalıcı Veri (`localStorage`):** Sayfa yenilense bile işlemler, bütçe limitleri ve tema tercihi tarayıcıda saklanır.
 - **CSV Dışa Aktarma:** Türkçe karakterlerin Excel'de düzgün açılması için UTF-8 BOM destekli CSV indirimi.
-- **Açık ve Koyu Tema:** WCAG AA kontrast standartlarına göre ayarlanmış açık/koyu tema desteği.
+- **Açık ve Koyu Tema:** Menekşe vurgulu, WCAG AA kontrast standartlarına göre ayarlanmış açık/koyu tema.
+- **Mobil Uyumlu:** 375 px genişliğe kadar yatay taşma olmadan çalışır, tüm dokunma hedefleri en az 44 px'dir.
 
 ## Kullanılan Teknolojiler ve Teknik Kararlar
 
@@ -23,6 +32,16 @@ Aylık gelir ve giderlerini kategorilere göre kaydetmeni, harcama limitini taki
 - **XSS Güvenliği:** Kullanıcı girdileri `innerHTML` yerine DOM düğümleri ve `textContent` ile işlenerek olası script enjeksiyonları önlendi.
 - **Yerelleştirme:** Para birimi ve tarih gösterimlerinde `Intl.NumberFormat("tr-TR")` ve `Intl.DateTimeFormat("tr-TR")` kullanıldı.
 
+## Testler
+
+Playwright ile masaüstü ve mobil görünümde 11 uçtan uca senaryo (22 çalıştırma) test edilir: işlem ekleme, doğrulama, silme/geri alma, düzenleme, kalıcılık, filtre, tema, yatay taşma ve dokunma hedefi boyutu. Testler GitHub Actions ile her gönderimde çalışır.
+
+```bash
+npm install
+npx playwright install chromium
+npm test
+```
+
 ## Proje Yapısı
 
 ```text
@@ -30,8 +49,9 @@ butce-takip/
 ├── index.html      # Semantik uygulama iskeleti
 ├── styles.css      # Açık/koyu tema değişkenleri ve responsive tasarım
 ├── app.js          # Durum yönetimi, bütçe limiti, düzenleme, geri al ve CSV
-├── .gitignore      # Gereksiz dosya kuralları
-└── README.md       # Proje dokümantasyonu
+├── tests/          # Playwright senaryoları ve ekran görüntüsü betiği
+├── docs/           # README ekran görüntüleri
+└── .github/        # CI iş akışı
 ```
 
 ## Kurulum ve Çalıştırma
