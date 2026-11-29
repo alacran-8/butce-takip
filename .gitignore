@@ -1,0 +1,12 @@
+# İşletim sistemi dosyaları
+.DS_Store
+Thumbs.db
+
+# Editör / IDE dosyaları
+.vscode/
+.idea/
+
+# Ortam değişkenleri ve loglar
+.env
+.env.local
+*.log
