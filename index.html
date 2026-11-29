@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#F1F5F9" />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231D4ED8'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='sans-serif' font-size='18' font-weight='700' fill='%23FFFFFF'%3E%E2%82%BA%3C/text%3E%3C/svg%3E"
+  />
+  <title>Bütçe Takip: Kişisel Harcama ve Gelir Defteri</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Source+Sans+3:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a href="#mainContent" class="skip-link">Ana içeriğe geç</a>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-rule" aria-hidden="true"></span>
+        <div>
+          <h1>Bütçe Takip</h1>
+          <p class="subtitle">Aylık gelir ve harcama defteri</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="period-control">
+          <label class="sr-only" for="monthFilter">Dönem seçin</label>
+          <input type="month" id="monthFilter" class="input-compact" />
+        </div>
+
+        <button type="button" id="exportCsvBtn" class="btn btn-secondary">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v12" />
+            <path d="m7 10 5 5 5-5" />
+            <path d="M5 20h14" />
+          </svg>
+          <span>CSV İndir</span>
+        </button>
+
+        <button type="button" id="themeToggleBtn" class="btn btn-icon" aria-label="Koyu temaya geç" aria-pressed="false" title="Tema değiştir">
+          <svg id="themeIconMoon" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
+          </svg>
+          <svg id="themeIconSun" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2" />
+            <path d="M12 20v2" />
+            <path d="m4.93 4.93 1.41 1.41" />
+            <path d="m17.66 17.66 1.41 1.41" />
+            <path d="M2 12h2" />
+            <path d="M20 12h2" />
+            <path d="m6.34 17.66-1.41 1.41" />
+            <path d="m19.07 4.93-1.41 1.41" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div id="storageAlert" class="alert-banner" role="alert" hidden></div>
+
+    <main id="mainContent" tabindex="-1">
+      <section class="ledger-overview" aria-label="Dönem özeti">
+        <article class="panel balance-hero">
+          <div class="balance-top">
+            <span class="ledger-label">Net Bakiye</span>
+            <span id="balanceHint" class="period-tag">Bu dönem</span>
+          </div>
+
+          <strong id="netBalance" class="balance-value mono">₺0,00</strong>
+
+          <div class="budget-section" aria-label="Aylık bütçe limiti">
+            <div id="budgetUnsetView" class="budget-unset">
+              <span class="budget-hint">Bu ay için harcama limiti belirlenmedi.</span>
+              <button type="button" id="openBudgetFormBtn" class="btn-link">Aylık limit belirle</button>
+            </div>
+
+            <form id="budgetInlineForm" class="budget-form" hidden novalidate>
+              <div class="budget-input-group">
+                <label class="sr-only" for="budgetLimitInput">Aylık harcama limiti (TRY)</label>
+                <input
+                  type="number"
+                  id="budgetLimitInput"
+                  name="budgetLimit"
+                  placeholder="Örn: 20000"
+                  step="1"
+                  min="1"
+                  inputmode="decimal"
+                  aria-describedby="budgetLimitError"
+                />
+                <button type="submit" class="btn btn-primary btn-compact">Kaydet</button>
+                <button type="button" id="cancelBudgetBtn" class="btn btn-secondary btn-compact">İptal</button>
+              </div>
+              <p id="budgetLimitError" class="field-error" role="alert" aria-live="polite"></p>
+            </form>
+
+            <div id="budgetStatusView" class="budget-status" hidden>
+              <div class="budget-status-head">
+                <span id="budgetStatusText" class="budget-status-text">Limitin %0 kullanıldı</span>
+                <div class="budget-actions">
+                  <button type="button" id="editBudgetBtn" class="btn-link">Düzenle</button>
+                  <button type="button" id="removeBudgetBtn" class="btn-link btn-link-danger">Kaldır</button>
+                </div>
+              </div>
+              <div
+                id="budgetProgressTrack"
+                class="progress-track"
+                role="progressbar"
+                aria-label="Aylık bütçe kullanımı"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-valuenow="0"
+              >
+                <div id="budgetProgressFill" class="progress-fill"></div>
+              </div>
+              <p id="budgetMetaText" class="budget-meta mono"></p>
+            </div>
+          </div>
+        </article>
+
+        <div class="panel cashflow-stack">
+          <div class="flow-row">
+            <div class="flow-info">
+              <span class="ledger-label">Toplam Gelir</span>
+              <span id="incomeCount" class="flow-meta">0 işlem</span>
+            </div>
+            <strong id="totalIncome" class="flow-value income mono">+₺0,00</strong>
+          </div>
+
+          <div class="flow-divider" aria-hidden="true"></div>
+
+          <div class="flow-row">
+            <div class="flow-info">
+              <span class="ledger-label">Toplam Gider</span>
+              <span id="expenseCount" class="flow-meta">0 işlem</span>
+            </div>
+            <strong id="totalExpense" class="flow-value expense mono">-₺0,00</strong>
+          </div>
+
+          <div id="savingsRow" class="savings-row" hidden>
+            <span>Tasarruf oranı</span>
+            <strong id="savingsRate" class="mono">%0</strong>
+          </div>
+        </div>
+      </section>
+
+      <div class="workspace-grid">
+        <div class="side-column">
+          <section class="panel" aria-labelledby="formHeading">
+            <div class="panel-header">
+              <h2 id="formHeading" class="panel-title">Yeni İşlem Ekle</h2>
+              <button type="button" id="cancelEditBtn" class="btn-link" hidden>Vazgeç</button>
+            </div>
+
+            <div id="editModeBanner" class="edit-banner" hidden>
+              <span>Seçili kaydı düzenliyorsun.</span>
+            </div>
+
+            <form id="transactionForm" class="tx-form" novalidate>
+              <div class="type-toggle" role="radiogroup" aria-label="İşlem türü">
+                <label class="toggle-option">
+                  <input type="radio" name="type" value="expense" checked />
+                  <span>Gider</span>
+                </label>
+                <label class="toggle-option">
+                  <input type="radio" name="type" value="income" />
+                  <span>Gelir</span>
+                </label>
+              </div>
+
+              <div class="field">
+                <label for="txTitle">Açıklama</label>
+                <input
+                  type="text"
+                  id="txTitle"
+                  name="title"
+                  placeholder="Örn: Market alışverişi…"
+                  maxlength="60"
+                  autocomplete="off"
+                  aria-describedby="txTitleError"
+                  required
+                />
+                <p id="txTitleError" class="field-error" role="alert" aria-live="polite"></p>
+              </div>
+
+              <div class="field-row">
+                <div class="field">
+                  <label for="txAmount">Tutar (₺)</label>
+                  <input
+                    type="number"
+                    id="txAmount"
+                    name="amount"
+                    placeholder="0.00"
+                    step="0.01"
+                    min="0.01"
+                    inputmode="decimal"
+                    autocomplete="off"
+                    aria-describedby="txAmountError"
+                    required
+                  />
+                  <p id="txAmountError" class="field-error" role="alert" aria-live="polite"></p>
+                </div>
+
+                <div class="field">
+                  <label for="txDate">Tarih</label>
+                  <input
+                    type="date"
+                    id="txDate"
+                    name="date"
+                    aria-describedby="txDateError"
+                    required
+                  />
+                  <p id="txDateError" class="field-error" role="alert" aria-live="polite"></p>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="txCategory">Kategori</label>
+                <select id="txCategory" name="category" required></select>
+              </div>
+
+              <button type="submit" id="submitTxBtn" class="btn btn-primary btn-full">İşlemi Kaydet</button>
+            </form>
+          </section>
+
+          <section class="panel" aria-labelledby="breakdownHeading">
+            <div class="panel-header">
+              <h2 id="breakdownHeading" class="panel-title">Hangi kategoriye ne kadar harcadın?</h2>
+              <span id="breakdownTotal" class="muted-tag mono">₺0,00</span>
+            </div>
+            <div id="categoryBreakdown" class="breakdown-list">
+              <p class="empty-note">Bu dönemde henüz gider kaydı yok.</p>
+            </div>
+          </section>
+        </div>
+
+        <section class="panel history-panel" aria-labelledby="historyHeading">
+          <div class="panel-header history-header">
+            <div class="history-title-group">
+              <h2 id="historyHeading" class="panel-title">İşlem Geçmişi</h2>
+              <span id="resultCount" class="count-tag mono">0 kayıt</span>
+            </div>
+            <div class="history-actions">
+              <button type="button" id="loadDemoBtn" class="btn-link">Örnek Veri Yükle</button>
+              <button type="button" id="clearPeriodBtn" class="btn-link btn-link-danger" hidden>Dönemi Temizle</button>
+            </div>
+          </div>
+
+          <div class="filters-bar">
+            <div class="search-wrap">
+              <label class="sr-only" for="searchInput">İşlem ara</label>
+              <input
+                type="search"
+                id="searchInput"
+                class="input-compact search-input"
+                placeholder="Açıklama veya kategori ara…"
+                autocomplete="off"
+              />
+            </div>
+
+            <div>
+              <label class="sr-only" for="typeFilter">Türe göre filtrele</label>
+              <select id="typeFilter" class="input-compact">
+                <option value="all">Tüm Türler</option>
+                <option value="income">Sadece Gelir</option>
+                <option value="expense">Sadece Gider</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="sr-only" for="categoryFilter">Kategoriye göre filtrele</label>
+              <select id="categoryFilter" class="input-compact">
+                <option value="all">Tüm Kategoriler</option>
+              </select>
+            </div>
+          </div>
+
+          <ul id="transactionList" class="tx-list" aria-live="polite"></ul>
+
+          <div id="emptyFirstRun" class="empty-state" hidden>
+            <p class="empty-title">Bu dönemde henüz kayıtlı işlem yok.</p>
+            <p class="empty-desc">Soldaki formdan ilk gelir veya giderini ekleyebilir ya da hazır örnek verilerle uygulamayı deneyebilirsin.</p>
+            <button type="button" id="emptyDemoBtn" class="btn btn-secondary">Örnek Verilerle Dene</button>
+          </div>
+
+          <div id="emptyFiltered" class="empty-state" hidden>
+            <p class="empty-title">Seçili filtrelere uygun işlem bulunamadı.</p>
+            <p class="empty-desc">Arama metnini değiştirebilir veya aktif filtreleri tek tıkla sıfırlayabilirsin.</p>
+            <button type="button" id="resetFiltersBtn" class="btn btn-secondary">Filtreleri Temizle</button>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="app-footer">
+      <p>Veriler yalnızca bu tarayıcıda saklanır, dışarıya gönderilmez.</p>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+    <span id="toastMessage" class="toast-message"></span>
+    <div class="toast-actions">
+      <button type="button" id="toastUndoBtn" class="btn-link toast-undo" hidden>Geri Al</button>
+      <button type="button" id="toastCloseBtn" class="btn-icon-sm" aria-label="Bildirimi kapat">
+        <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6 6 18" />
+          <path d="m6 6 12 12" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
