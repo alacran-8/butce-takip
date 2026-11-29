@@ -21,6 +21,8 @@ Aylık gelir ve giderlerini kategorilere göre kaydetmeni, harcama limitini taki
 - **Etkileşimli Kategori Dağılımı:** Giderlerin kategorilere göre oranlarını görme ve kategoriye tıklayarak listeyi anında filtreleme.
 - **Arama ve URL Filtreleri:** Ay, işlem türü, kategori ve metin arama filtrelerini tarayıcı adres çubuğu ile senkronize tutma.
 - **Kalıcı Veri (`localStorage`):** Sayfa yenilense bile işlemler, bütçe limitleri ve tema tercihi tarayıcıda saklanır.
+- **JSON Yedek Al / Yükle:** Tüm işlemleri ve bütçe limitlerini dosyaya yedekleme; geri yüklemede geçersiz kayıtlar atlanır, aynı kayıt iki kez eklenmez ve işlem geri alınabilir.
+- **Kurulabilir Uygulama (PWA):** Telefonda ana ekrana eklenebilir, internet olmadan da açılır.
 - **CSV Dışa Aktarma:** Türkçe karakterlerin Excel'de düzgün açılması için UTF-8 BOM destekli CSV indirimi.
 - **Açık ve Koyu Tema:** Menekşe vurgulu, WCAG AA kontrast standartlarına göre ayarlanmış açık/koyu tema.
 - **Mobil Uyumlu:** 375 px genişliğe kadar yatay taşma olmadan çalışır, tüm dokunma hedefleri en az 44 px'dir.
@@ -34,7 +36,7 @@ Aylık gelir ve giderlerini kategorilere göre kaydetmeni, harcama limitini taki
 
 ## Testler
 
-Playwright ile masaüstü ve mobil görünümde 11 uçtan uca senaryo (22 çalıştırma) test edilir: işlem ekleme, doğrulama, silme/geri alma, düzenleme, kalıcılık, filtre, tema, yatay taşma ve dokunma hedefi boyutu. Testler GitHub Actions ile her gönderimde çalışır.
+Playwright ile masaüstü ve mobil görünümde 15 uçtan uca senaryo (30 çalıştırma) test edilir: işlem ekleme, doğrulama, silme/geri alma, düzenleme, kalıcılık, filtre, tema, yedekleme/geri yükleme, PWA manifesti, yatay taşma ve dokunma hedefi boyutu. Testler GitHub Actions ile her gönderimde çalışır.
 
 ```bash
 npm install
@@ -49,6 +51,9 @@ butce-takip/
 ├── index.html      # Semantik uygulama iskeleti
 ├── styles.css      # Açık/koyu tema değişkenleri ve responsive tasarım
 ├── app.js          # Durum yönetimi, bütçe limiti, düzenleme, geri al ve CSV
+├── manifest.webmanifest # PWA manifesti
+├── sw.js           # Çevrimdışı önbellek
+├── icons/          # Uygulama simgeleri
 ├── tests/          # Playwright senaryoları ve ekran görüntüsü betiği
 ├── docs/           # README ekran görüntüleri
 └── .github/        # CI iş akışı
@@ -74,6 +79,5 @@ Ardından `index.html` dosyasını tarayıcıda açabilir veya VS Code **Live Se
 
 ## Geliştirme Fikirleri (Sonraki Adımlar)
 
-- [ ] JSON yedeği alma ve geri yükleme (Import / Export)
 - [ ] Tekrarlayan aylık gelir ve gider şablonları
 - [ ] Birden fazla ay arası harcama karşılaştırma görünümü

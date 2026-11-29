@@ -7,8 +7,10 @@
   <link
     rel="icon"
     type="image/svg+xml"
-    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231D4ED8'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='sans-serif' font-size='18' font-weight='700' fill='%23FFFFFF'%3E%E2%82%BA%3C/text%3E%3C/svg%3E"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%236D28D9'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='sans-serif' font-size='18' font-weight='700' fill='%23FFFFFF'%3E%E2%82%BA%3C/text%3E%3C/svg%3E"
   />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
   <title>Bütçe Takip: Kişisel Harcama ve Gelir Defteri</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -250,6 +252,9 @@
             </div>
             <div class="history-actions">
               <button type="button" id="loadDemoBtn" class="btn-link">Örnek Veri Yükle</button>
+              <button type="button" id="backupBtn" class="btn-link">Yedek Al</button>
+              <button type="button" id="restoreBtn" class="btn-link">Yedekten Yükle</button>
+              <input type="file" id="restoreInput" accept="application/json,.json" hidden />
               <button type="button" id="clearPeriodBtn" class="btn-link btn-link-danger" hidden>Dönemi Temizle</button>
             </div>
           </div>

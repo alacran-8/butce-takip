@@ -75,6 +75,9 @@
     breakdownTotal: document.getElementById("breakdownTotal"),
     resultCount: document.getElementById("resultCount"),
     loadDemoBtn: document.getElementById("loadDemoBtn"),
+    backupBtn: document.getElementById("backupBtn"),
+    restoreBtn: document.getElementById("restoreBtn"),
+    restoreInput: document.getElementById("restoreInput"),
     clearPeriodBtn: document.getElementById("clearPeriodBtn"),
     searchInput: document.getElementById("searchInput"),
     typeFilter: document.getElementById("typeFilter"),
@@ -826,6 +829,88 @@
     showToast("CSV dosyası indirildi.");
   }
 
+  function downloadBackup() {
+    const payload = {
+      app: "butce-takip",
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      transactions,
+      budgets,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `butce-takip-yedek-${getTodayISO()}.json`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    showToast("Yedek dosyası indirildi.");
+  }
+
+  function isValidTransaction(tx) {
+    return (
+      tx &&
+      typeof tx === "object" &&
+      typeof tx.id === "string" &&
+      (tx.type === "income" || tx.type === "expense") &&
+      typeof tx.title === "string" &&
+      Number.isFinite(tx.amount) &&
+      tx.amount > 0 &&
+      typeof tx.date === "string" &&
+      /^\d{4}-\d{2}-\d{2}$/.test(tx.date) &&
+      typeof tx.category === "string"
+    );
+  }
+
+  async function restoreBackup(file) {
+    let data;
+    try {
+      data = JSON.parse(await file.text());
+    } catch {
+      showToast("Dosya okunamadı: geçerli bir JSON yedeği seç.");
+      return;
+    }
+
+    if (!data || data.app !== "butce-takip" || !Array.isArray(data.transactions)) {
+      showToast("Bu dosya bir Bütçe Takip yedeği değil.");
+      return;
+    }
+
+    const valid = data.transactions.filter(isValidTransaction);
+    const skipped = data.transactions.length - valid.length;
+    const incomingBudgets = {};
+    if (data.budgets && typeof data.budgets === "object" && !Array.isArray(data.budgets)) {
+      Object.entries(data.budgets).forEach(([month, limit]) => {
+        if ((month === "all" || /^\d{4}-\d{2}$/.test(month)) && Number.isFinite(limit) && limit > 0) {
+          incomingBudgets[month] = limit;
+        }
+      });
+    }
+
+    const previousTransactions = [...transactions];
+    const previousBudgets = { ...budgets };
+    const knownIds = new Set(transactions.map((tx) => tx.id));
+    const fresh = valid.filter((tx) => !knownIds.has(tx.id));
+
+    if (editingId) cancelEditMode();
+    transactions = [...transactions, ...fresh];
+    budgets = { ...incomingBudgets, ...budgets };
+    saveJsonStorage(STORAGE_KEY, transactions);
+    saveJsonStorage(BUDGETS_KEY, budgets);
+    renderAll();
+
+    const note = skipped > 0 ? ` ${skipped} geçersiz kayıt atlandı.` : "";
+    showToast(`${fresh.length} işlem yüklendi.${note}`, () => {
+      transactions = previousTransactions;
+      budgets = previousBudgets;
+      saveJsonStorage(STORAGE_KEY, transactions);
+      saveJsonStorage(BUDGETS_KEY, budgets);
+      renderAll();
+    });
+  }
+
   function showToast(message, onUndo) {
     if (toastTimer) {
       clearTimeout(toastTimer);
@@ -935,6 +1020,13 @@
     elements.resetFiltersBtn.addEventListener("click", resetFilters);
     elements.clearPeriodBtn.addEventListener("click", clearCurrentPeriod);
     elements.exportCsvBtn.addEventListener("click", exportCsv);
+    elements.backupBtn.addEventListener("click", downloadBackup);
+    elements.restoreBtn.addEventListener("click", () => elements.restoreInput.click());
+    elements.restoreInput.addEventListener("change", () => {
+      const file = elements.restoreInput.files[0];
+      elements.restoreInput.value = "";
+      if (file) restoreBackup(file);
+    });
 
     elements.themeToggleBtn.addEventListener("click", () => {
       const current = document.documentElement.getAttribute("data-theme");
@@ -968,4 +1060,8 @@
   }
 
   init();
+
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+    window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+  }
 })();

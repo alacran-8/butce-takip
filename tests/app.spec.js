@@ -103,3 +103,45 @@ test("dokunma hedefleri en az 44px", async ({ page }) => {
   );
   expect(small).toBe(0);
 });
+
+test("yedek indirilip geri yüklenebilir", async ({ page }) => {
+  await open(page);
+  await addTx(page, { title: "Yedek testi", amount: 500 });
+  const [download] = await Promise.all([page.waitForEvent("download"), page.click("#backupBtn")]);
+  const file = await download.path();
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await expect(page.locator("#transactionList .tx-item")).toHaveCount(0);
+  await page.setInputFiles("#restoreInput", file);
+  await expect(page.locator("#transactionList .tx-item")).toHaveCount(1);
+  await expect(page.locator("#toastMessage")).toContainText("1 işlem yüklendi");
+});
+
+test("geçersiz yedek dosyası reddedilir", async ({ page }) => {
+  await open(page);
+  await page.setInputFiles("#restoreInput", {
+    name: "bozuk.json",
+    mimeType: "application/json",
+    buffer: Buffer.from('{"foo": 1}'),
+  });
+  await expect(page.locator("#toastMessage")).toContainText("yedeği değil");
+  await expect(page.locator("#transactionList .tx-item")).toHaveCount(0);
+});
+
+test("aynı yedek iki kez yüklenince kayıt çoğalmaz", async ({ page }) => {
+  await open(page);
+  await addTx(page, { title: "Tek kayıt", amount: 50 });
+  const [download] = await Promise.all([page.waitForEvent("download"), page.click("#backupBtn")]);
+  const file = await download.path();
+  await page.setInputFiles("#restoreInput", file);
+  await expect(page.locator("#transactionList .tx-item")).toHaveCount(1);
+});
+
+test("PWA manifesti geçerli", async ({ page, request }) => {
+  const res = await request.get("/manifest.webmanifest");
+  const manifest = JSON.parse(await res.text());
+  expect(manifest.display).toBe("standalone");
+  for (const icon of manifest.icons) {
+    expect((await request.get(`/${icon.src}`)).ok()).toBeTruthy();
+  }
+});
