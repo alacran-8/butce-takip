@@ -3,6 +3,7 @@
 **Canlı Demo:** https://alacran-8.github.io/butce-takip/
 
 [![Test](https://github.com/alacran-8/butce-takip/actions/workflows/test.yml/badge.svg)](https://github.com/alacran-8/butce-takip/actions/workflows/test.yml)
+[![Lisans: MIT](https://img.shields.io/badge/Lisans-MIT-blue.svg)](LICENSE)
 
 Aylık gelir ve giderlerini kategorilere göre kaydetmeni, harcama limitini takip etmeni ve verilerini Excel uyumlu CSV olarak dışa aktarmanı sağlayan, harici kütüphane gerektirmeyen bir web uygulaması.
 
@@ -81,3 +82,7 @@ Ardından `index.html` dosyasını tarayıcıda açabilir veya VS Code **Live Se
 
 - [ ] Tekrarlayan aylık gelir ve gider şablonları
 - [ ] Birden fazla ay arası harcama karşılaştırma görünümü
+
+## Lisans
+
+MIT. Ayrıntılar için [LICENSE](LICENSE) dosyasına bak.
