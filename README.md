@@ -2,6 +2,8 @@
 
 **Canlı Demo:** https://alacran-8.github.io/butce-takip/
 
+**Geliştirici:** [Dılşad Şeker](https://alacran.vercel.app)
+
 [![Test](https://github.com/alacran-8/butce-takip/actions/workflows/test.yml/badge.svg)](https://github.com/alacran-8/butce-takip/actions/workflows/test.yml)
 [![Lisans: MIT](https://img.shields.io/badge/Lisans-MIT-blue.svg)](LICENSE)
 
